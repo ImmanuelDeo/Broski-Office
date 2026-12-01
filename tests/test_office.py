@@ -80,7 +80,7 @@ class OfficeTests(unittest.TestCase):
   with self.assertRaises(ValueError):self.o.progress('absent',110,'x')
  def mcp(self,base,messages,url=None):
   env=os.environ.copy();env['NEXUS_DATA_DIR']=str(self.o.data);env['NEXUS_URL']=url or base;env.pop('NEXUS_TASK_ID',None)
-  p=subprocess.run([sys.executable,str(ROOT/'mcp_server.py')],input='\n'.join(m if isinstance(m,str) else json.dumps(m) for m in messages)+'\n',capture_output=True,text=True,env=env,timeout=20)
+  p=subprocess.run([sys.executable,str(ROOT/'mcp_server.py')],input='\n'.join(m if isinstance(m,str) else json.dumps(m) for m in messages)+'\n',capture_output=True,text=True,encoding='utf-8',env=env,timeout=20)
   self.assertEqual(p.returncode,0,p.stderr);return [json.loads(l) for l in p.stdout.splitlines()]
  def running_task(self,rid,timeout=10):
   deadline=time.time()+timeout

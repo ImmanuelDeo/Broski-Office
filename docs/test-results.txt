@@ -25,6 +25,6 @@ test_reconciliation_hold_blocks_new_work (test_office.OfficeTests.test_reconcili
 test_restart_recovery_no_replay (test_office.OfficeTests.test_restart_recovery_no_replay) ... ok
 
 ----------------------------------------------------------------------
-Ran 19 tests in 25.291s
+Ran 19 tests in 27.326s
 
 OK
