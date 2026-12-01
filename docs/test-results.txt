@@ -3,13 +3,20 @@ test_bounded_snapshot_utf8 (test_office.OfficeTests.test_bounded_snapshot_utf8) 
 test_cancel_and_invalid_approval (test_office.OfficeTests.test_cancel_and_invalid_approval) ... ok
 test_concurrent_proposals_no_lost_writes (test_office.OfficeTests.test_concurrent_proposals_no_lost_writes) ... ok
 test_configuration_guards (test_office.OfficeTests.test_configuration_guards) ... ok
-test_http_auth_origin_static_and_mcp (test_office.OfficeTests.test_http_auth_origin_static_and_mcp) ... ok
+test_http_auth_origin_and_static (test_office.OfficeTests.test_http_auth_origin_and_static) ... C:\Users\deoim\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 401: 'Unauthorized'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\deoim\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 404: 'Not Found'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+C:\Users\deoim\AppData\Local\hermes\tools\python-3.14.9+20261021-win32-x64\Lib\tempfile.py:538: ResourceWarning: Implicitly cleaning up <HTTPError 403: 'Forbidden'>
+  _warnings.warn(self.warn_message, ResourceWarning)
+ok
 test_live_nonzero_exit_is_failure (test_office.OfficeTests.test_live_nonzero_exit_is_failure) ... ok
 test_live_receipt_missing_is_not_success (test_office.OfficeTests.test_live_receipt_missing_is_not_success) ... ok
 test_live_requires_explicit_setup (test_office.OfficeTests.test_live_requires_explicit_setup) ... ok
 test_live_subprocess_contract (test_office.OfficeTests.test_live_subprocess_contract) ... ok
 test_live_timeout_is_failure (test_office.OfficeTests.test_live_timeout_is_failure) ... ok
 test_live_valid_receipt (test_office.OfficeTests.test_live_valid_receipt) ... ok
+test_mcp_protocol_annotations_and_all_tools (test_office.OfficeTests.test_mcp_protocol_annotations_and_all_tools) ... ok
 test_missing_and_binary_sources (test_office.OfficeTests.test_missing_and_binary_sources) ... ok
 test_parallel_workers_then_reviewer_and_approval (test_office.OfficeTests.test_parallel_workers_then_reviewer_and_approval) ... ok
 test_progress_requires_active_task (test_office.OfficeTests.test_progress_requires_active_task) ... ok
@@ -18,6 +25,6 @@ test_reconciliation_hold_blocks_new_work (test_office.OfficeTests.test_reconcili
 test_restart_recovery_no_replay (test_office.OfficeTests.test_restart_recovery_no_replay) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 36.738s
+Ran 19 tests in 31.771s
 
 OK

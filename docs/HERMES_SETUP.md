@@ -69,6 +69,8 @@ Tool yang tersedia:
 | `office_propose_memory(title, content)` | Usulan pengetahuan yang menunggu pengguna |
 | `office_progress(task_id?, progress, message)` | Milestone aktual untuk task aktif; task_id wajib dikirim pada runtime gateway |
 
+Ketiga tool mengumumkan anotasi `readOnlyHint`, `destructiveHint`, `idempotentHint`, dan `openWorldHint` secara eksplisit, jadi host dapat menandai tool yang menulis state dan menolak panggilan yang tidak sesuai kebijakan pengguna.
+
 Restart/reload koneksi MCP sesuai versi Hermes. Tugas selalu menerima snapshot memori di prompt, sehingga konteks awal tetap tersedia walau MCP tidak tersambung. Pembacaan terbaru dan progress granular memerlukan MCP. Aplikasi tidak menyadap chain-of-thought atau mengarang persentase proses live.
 
 ## 5. Sambungkan cached memory

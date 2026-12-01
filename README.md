@@ -25,11 +25,13 @@ Buka http://127.0.0.1:8765. Port dan mode diatur di `config/office.json` (`port`
 
 `mcp_server.py` adalah bridge MCP berbasis stdio (JSON-RPC per baris) di atas office HTTP service. Agen MCP tidak menulis langsung ke state: semua penulisan diserialisasi oleh office service lewat `POST` ke http://127.0.0.1:8765.
 
-| Tool | Fungsi |
-| --- | --- |
-| `office_brain` | Membaca/mencari memori bersama. Hanya note berstatus `approved` dan source berstatus `ready` yang dikembalikan; hasil dipotong pada 8 source dan 20 note agar respons tetap terbatas. |
-| `office_propose_memory` | Mengusulkan pengetahuan baru untuk ditinjau manusia. Tidak mengubah file memori Hermes secara langsung. |
-| `office_progress` | Melaporkan progres task yang sedang dipegang proses Hermes (`task_id` default dari `NEXUS_TASK_ID`). |
+| Tool | Fungsi | Semantik (`annotations`) |
+| --- | --- | --- |
+| `office_brain` | Membaca/mencari memori bersama. Hanya note berstatus `approved` dan source berstatus `ready` yang dikembalikan; hasil dipotong pada 8 source dan 20 note agar respons tetap terbatas. | read-only, idempoten, tidak destruktif, world tertutup (`readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, `openWorldHint: false`) |
+| `office_propose_memory` | Mengusulkan pengetahuan baru untuk ditinjau manusia. Tidak mengubah file memori Hermes secara langsung. | menulis entri `pending` baru, tidak destruktif, tidak idempoten (panggilan berulang membuat proposal terpisah), world tertutup |
+| `office_progress` | Melaporkan progres task yang sedang dipegang proses Hermes (`task_id` default dari `NEXUS_TASK_ID`). | menulis progres monotonik (`MAX(progress, …)`), tidak destruktif, idempoten, world tertutup |
+
+Setiap tool mendeklarasikan keempat hint secara eksplisit sesuai handler-nya, sehingga host MCP dapat menampilkan peringatan atau menyaring tool otomatis. Bridge hanya berbicara ke office service loopback; kegagalan validasi maupun error dari service dikembalikan sebagai `isError: true` dengan pesan aslinya, bukan status HTTP mentah.
 
 Konfigurasi klien MCP (Claude Desktop, Cursor, atau klien lain yang mendukung stdio):
 
