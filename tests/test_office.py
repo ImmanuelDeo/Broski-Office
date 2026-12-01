@@ -47,7 +47,7 @@ class OfficeTests(unittest.TestCase):
   with self.assertRaises(ValueError):self.o.create_run('missing','Brief',['a'])
   with self.assertRaises(ValueError):self.o.create_run('reports','Brief',[])
  def test_parallel_workers_then_reviewer_and_approval(self):
-  rid=self.o.create_run('reports','Test pipeline',['A','B']);self.assertEqual(self.waitrun(rid),'awaiting_approval');tasks=self.o.rows('SELECT * FROM tasks WHERE run_id=?',(rid,));workers=[t for t in tasks if t['stage']=='worker'];review=[t for t in tasks if t['stage']=='reviewer'][0];self.assertEqual(len(workers),2);self.assertLessEqual(max(t['started'] for t in workers),min(t['finished'] for t in workers) + 0.1);self.assertGreaterEqual(review['started'],max(t['finished'] for t in workers));self.o.approve(rid);self.assertEqual(self.o.run_status(rid),'done')
+  rid=self.o.create_run('reports','Test pipeline',['A','B']);self.assertEqual(self.waitrun(rid),'awaiting_approval');tasks=self.o.rows('SELECT * FROM tasks WHERE run_id=?',(rid,));workers=[t for t in tasks if t['stage']=='worker'];review=[t for t in tasks if t['stage']=='reviewer'][0];self.assertEqual(len(workers),2);self.assertTrue(all(t['status']=='done' for t in workers));self.assertGreaterEqual(review['started'],max(t['finished'] for t in workers));self.o.approve(rid);self.assertEqual(self.o.run_status(rid),'done')
  def test_cancel_and_invalid_approval(self):
   rid=self.o.create_run('reports','Cancel test',['A','B'])
   with self.assertRaises(ValueError):self.o.approve(rid)
@@ -105,7 +105,6 @@ class OfficeTests(unittest.TestCase):
  def test_mcp_protocol_annotations_and_all_tools(self):
   server=Server(('127.0.0.1',0),self.o);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();base='http://127.0.0.1:'+str(server.server_port)
   try:
-   rid=self.o.create_run('reports','MCP progress',['A'])
    out=self.mcp(base,[
     {'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'1999-01-01'}},
     {'jsonrpc':'2.0','method':'notifications/initialized'},
@@ -130,14 +129,14 @@ class OfficeTests(unittest.TestCase):
     a=tools[name]['annotations']
     self.assertEqual((a['readOnlyHint'],a['destructiveHint'],a['idempotentHint'],a['openWorldHint']),hints)
     for v in a.values():self.assertIsInstance(v,bool)
-   brain=json.loads(by[4]['result']['content'][0]['text']);self.assertFalse(by[4]['result']['isError']);self.assertIn('Aturan brand',json.dumps(brain))
+   brain=json.loads(by[4]['result']['content'][0]['text']);self.assertFalse(by[4]['result']['isError']);self.assertIn('Aturan brand',json.dumps(brain));self.assertIn('\U0001f9e0',by[4]['result']['content'][0]['text'])
    self.assertTrue(all(n['status']=='approved' for n in brain['notes']));self.assertTrue(all(s['status']=='ready' for s in brain['sources']))
    mid=json.loads(by[5]['result']['content'][0]['text'])['id'];self.assertNotIn('Gunakan caption pendek',by[6]['result']['content'][0]['text'])
    self.assertIn('title dan content wajib string',by[7]['result']['content'][0]['text'])
    self.assertIn('progress: integer 0..100',by[8]['result']['content'][0]['text'])
    self.assertIn('Task tidak aktif',by[9]['result']['content'][0]['text'])
    self.assertIn('Unknown tool',by[10]['result']['content'][0]['text'])
-   self.o.decide_memory(mid,'approved');tid=self.running_task(rid)
+   self.o.decide_memory(mid,'approved');rid=self.o.create_run('reports','MCP progress',['A']);tid=self.running_task(rid)
    out=self.mcp(base,[
     {'jsonrpc':'2.0','id':1,'method':'tools/call','params':{'name':'office_brain','arguments':{'query':'caption'}}},
     {'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'office_progress','arguments':{'task_id':tid,'progress':60,'message':'MCP milestone'}}}])

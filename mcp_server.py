@@ -6,6 +6,10 @@ ROOT=Path(__file__).resolve().parent
 DATA=Path(os.environ.get('NEXUS_DATA_DIR',str(ROOT/'.runtime')))
 URL=os.environ.get('NEXUS_URL','http://127.0.0.1:8765')
 PROTOCOL='2024-11-05'; SUPPORTED=('2024-11-05','2025-03-26','2025-06-18')
+# MCP framing is UTF-8; a Windows console codepage (cp1252) must not crash a
+# response that contains non-ASCII memory text.
+for _s,_e in ((sys.stdin,'replace'),(sys.stdout,'strict')):
+    if hasattr(_s,'reconfigure'): _s.reconfigure(encoding='utf-8',errors=_e)
 # Hints describe the real handler: brain reads only; propose appends a pending
 # entry (repeat calls create separate proposals, so not idempotent); progress
 # only moves MAX(progress) forward. Everything talks to a loopback office.
