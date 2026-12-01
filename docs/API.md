@@ -19,10 +19,12 @@ Run create maksimal 32 item; judul 2000 karakter, item 4000 karakter. Antrean ma
 
 MCP bridge menggunakan JSON-RPC 2.0 newline stdio dan metode initialize, ping, tools/list, tools/call. Ia mengumumkan capabilities.tools; tidak menyediakan resources/prompts/HTTP MCP transport. Notifications tidak mendapat respons. stdout hanya JSON-RPC. URI endpoint NEXUS_URL dibatasi loopback HTTP.
 
+Setiap tool membawa `annotations` dengan keempat hint eksplisit: `office_brain` read-only/idempoten/non-destruktif/tertutup, `office_propose_memory` non-read-only/non-idempoten/non-destruktif/tertutup, `office_progress` non-read-only/idempoten/non-destruktif/tertutup. Semua `openWorldHint` bernilai false karena bridge hanya memanggil office service loopback. Negosiasi versi: versi klien yang didukung (`2024-11-05`, `2025-03-26`, `2025-06-18`) dikembalikan apa adanya; versi lain dijawab dengan `2024-11-05`. Argumen tool divalidasi sebelum HTTP call, dan `HTTPError` dari office service dipetakan kembali menjadi `isError: true` dengan pesan `error` aslinya.
+
 Contoh argumen tool `office_progress` pada gateway:
 
 ```json
 {"task_id":"ID_DARI_PROMPT","progress":50,"message":"Transkrip selesai; memeriksa caption"}
 ```
 
-Perluas adapter/protokol hanya berdasarkan versi Hermes lokal yang benar-benar teruji. `tests/test_office.py` melakukan handshake stdio dan tool read melalui server lokal sebagai kontrak dasar; ini tidak menggantikan tes integrasi dengan aplikasi Hermes asli.
+Perluas adapter/protokol hanya berdasarkan versi Hermes lokal yang benar-benar teruji. `tests/test_office.py` melakukan handshake stdio, membaca daftar tool beserta anotasinya, dan memanggil ketiga tool (termasuk jalur gagal: argumen tidak lengkap, progress di luar rentang, task tidak aktif, tool tidak dikenal, baris JSON rusak, dan `NEXUS_URL` non-loopback) melalui JSON-RPC asli; ini tidak menggantikan tes integrasi dengan aplikasi Hermes asli.

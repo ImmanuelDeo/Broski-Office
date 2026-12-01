@@ -4,7 +4,7 @@ Tanggal: 21 Oktober 2026. Lingkungan: Python 3.12.14, Node.js 24.19.0, browser C
 
 ## Otomatis
 
-Perintah `python -m unittest discover -s tests -v` selesai dengan **18 tests passed**. Log lengkap: `docs/test-results.txt`.
+Perintah `python -m unittest discover -s tests -v` selesai dengan **19 tests passed** pada Python 3.14.9/Windows 11 (dan dijalankan juga oleh GitHub Actions pada Ubuntu/Windows, Python 3.10/3.12). Log lengkap: `docs/test-results.txt`.
 
 Cakupan:
 
@@ -16,7 +16,8 @@ Cakupan:
 - Validasi ID tim/profil dan input task.
 - Dua worker overlap waktunya; reviewer dimulai setelah worker selesai.
 - Approval prematur ditolak, cancellation tercatat, restart tidak otomatis mengulang pekerjaan.
-- HTTP auth, Origin, static traversal, MCP initialize/list/call.
+- HTTP auth, Origin, static traversal.
+- MCP stdio penuh: handshake dan negosiasi versi, `tools/list` dengan keempat anotasi boolean pada ketiga tool, `office_brain` (filter approved/ready), `office_propose_memory` (pending tidak terlihat sebelum approval, lalu terlihat), `office_progress` (progres tersimpan), plus jalur gagal argumen, progress di luar rentang, task tidak aktif, tool tidak dikenal, JSON rusak (-32700), dan `NEXUS_URL` non-loopback.
 - Kontrak subprocess dengan executable stub: argv/prompt, exit nonzero, timeout.
 - Mode live memerlukan flag kesiapan instalasi.
 - Exit 0 tanpa receipt hasil tidak dianggap sukses; receipt valid diterima.

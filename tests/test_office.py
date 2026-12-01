@@ -47,7 +47,7 @@ class OfficeTests(unittest.TestCase):
   with self.assertRaises(ValueError):self.o.create_run('missing','Brief',['a'])
   with self.assertRaises(ValueError):self.o.create_run('reports','Brief',[])
  def test_parallel_workers_then_reviewer_and_approval(self):
-  rid=self.o.create_run('reports','Test pipeline',['A','B']);self.assertEqual(self.waitrun(rid),'awaiting_approval');tasks=self.o.rows('SELECT * FROM tasks WHERE run_id=?',(rid,));workers=[t for t in tasks if t['stage']=='worker'];review=[t for t in tasks if t['stage']=='reviewer'][0];self.assertEqual(len(workers),2);self.assertLessEqual(max(t['started'] for t in workers),min(t['finished'] for t in workers) + 0.1);self.assertGreaterEqual(review['started'],max(t['finished'] for t in workers));self.o.approve(rid);self.assertEqual(self.o.run_status(rid),'done')
+  rid=self.o.create_run('reports','Test pipeline',['A','B']);self.assertEqual(self.waitrun(rid),'awaiting_approval');tasks=self.o.rows('SELECT * FROM tasks WHERE run_id=?',(rid,));workers=[t for t in tasks if t['stage']=='worker'];review=[t for t in tasks if t['stage']=='reviewer'][0];self.assertEqual(len(workers),2);self.assertTrue(all(t['status']=='done' for t in workers));self.assertGreaterEqual(review['started'],max(t['finished'] for t in workers));self.o.approve(rid);self.assertEqual(self.o.run_status(rid),'done')
  def test_cancel_and_invalid_approval(self):
   rid=self.o.create_run('reports','Cancel test',['A','B'])
   with self.assertRaises(ValueError):self.o.approve(rid)
@@ -78,7 +78,18 @@ class OfficeTests(unittest.TestCase):
  def test_progress_requires_active_task(self):
   with self.assertRaises(ValueError):self.o.progress('absent',50,'x')
   with self.assertRaises(ValueError):self.o.progress('absent',110,'x')
- def test_http_auth_origin_static_and_mcp(self):
+ def mcp(self,base,messages,url=None):
+  env=os.environ.copy();env['NEXUS_DATA_DIR']=str(self.o.data);env['NEXUS_URL']=url or base;env.pop('NEXUS_TASK_ID',None)
+  p=subprocess.run([sys.executable,str(ROOT/'mcp_server.py')],input='\n'.join(m if isinstance(m,str) else json.dumps(m) for m in messages)+'\n',capture_output=True,text=True,encoding='utf-8',env=env,timeout=20)
+  self.assertEqual(p.returncode,0,p.stderr);return [json.loads(l) for l in p.stdout.splitlines()]
+ def running_task(self,rid,timeout=10):
+  deadline=time.time()+timeout
+  while time.time()<deadline:
+   rows=self.o.rows("SELECT id FROM tasks WHERE run_id=? AND status='running'",(rid,))
+   if rows:return rows[0]['id']
+   time.sleep(.05)
+  self.fail('no running task')
+ def test_http_auth_origin_and_static(self):
   server=Server(('127.0.0.1',0),self.o);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();base='http://127.0.0.1:'+str(server.server_port)
   try:
    with urllib.request.urlopen(base+'/') as r:self.assertIn(b'NEXUS',r.read())
@@ -90,8 +101,48 @@ class OfficeTests(unittest.TestCase):
    request=urllib.request.Request(base+'/api/state',headers={'Authorization':'Bearer '+server.token})
    with urllib.request.urlopen(request) as r:self.assertEqual(json.load(r)['mode'],'demo')
    with self.assertRaises(urllib.error.HTTPError):urllib.request.urlopen(base+'/%2e%2e/core.py')
-   env=os.environ.copy();env['NEXUS_DATA_DIR']=str(self.o.data);env['NEXUS_URL']=base
-   messages=[{'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'2024-11-05'}},{'jsonrpc':'2.0','method':'notifications/initialized'},{'jsonrpc':'2.0','id':2,'method':'tools/list'},{'jsonrpc':'2.0','id':3,'method':'tools/call','params':{'name':'office_brain','arguments':{}}}]
-   p=subprocess.run([sys.executable,str(ROOT/'mcp_server.py')],input='\n'.join(json.dumps(x) for x in messages)+'\n',capture_output=True,text=True,env=env,timeout=10);out=[json.loads(l) for l in p.stdout.splitlines()];self.assertEqual(len(out),3);self.assertEqual(len(out[1]['result']['tools']),3);self.assertFalse(out[2]['result']['isError']);self.assertIn('Aturan brand',out[2]['result']['content'][0]['text'])
+  finally:server.shutdown();server.server_close();thread.join()
+ def test_mcp_protocol_annotations_and_all_tools(self):
+  server=Server(('127.0.0.1',0),self.o);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();base='http://127.0.0.1:'+str(server.server_port)
+  try:
+   out=self.mcp(base,[
+    {'jsonrpc':'2.0','id':1,'method':'initialize','params':{'protocolVersion':'1999-01-01'}},
+    {'jsonrpc':'2.0','method':'notifications/initialized'},
+    {'jsonrpc':'2.0','id':2,'method':'ping'},
+    {'jsonrpc':'2.0','id':3,'method':'tools/list'},
+    {'jsonrpc':'2.0','id':4,'method':'tools/call','params':{'name':'office_brain','arguments':{'query':'brand'}}},
+    {'jsonrpc':'2.0','id':5,'method':'tools/call','params':{'name':'office_propose_memory','arguments':{'title':'MCP rule','content':'Gunakan caption pendek'}}},
+    {'jsonrpc':'2.0','id':6,'method':'tools/call','params':{'name':'office_brain','arguments':{'query':'caption'}}},
+    {'jsonrpc':'2.0','id':7,'method':'tools/call','params':{'name':'office_propose_memory','arguments':{'title':'x'}}},
+    {'jsonrpc':'2.0','id':8,'method':'tools/call','params':{'name':'office_progress','arguments':{'progress':101,'message':'x'}}},
+    {'jsonrpc':'2.0','id':9,'method':'tools/call','params':{'name':'office_progress','arguments':{'task_id':'absent','progress':10,'message':'x'}}},
+    {'jsonrpc':'2.0','id':10,'method':'tools/call','params':{'name':'office_unknown','arguments':{}}},
+    'not json'])
+   self.assertEqual(len(out),11)
+   self.assertEqual([r for r in out if r.get('id') is None][0]['error']['code'],-32700)
+   by={r['id']:r for r in out if r.get('id') is not None}
+   self.assertEqual(by[1]['result']['protocolVersion'],'2024-11-05');self.assertEqual(by[2]['result'],{})
+   tools={t['name']:t for t in by[3]['result']['tools']}
+   self.assertEqual(set(tools),{'office_brain','office_propose_memory','office_progress'})
+   expected={'office_brain':(True,False,True,False),'office_propose_memory':(False,False,False,False),'office_progress':(False,False,True,False)}
+   for name,hints in expected.items():
+    a=tools[name]['annotations']
+    self.assertEqual((a['readOnlyHint'],a['destructiveHint'],a['idempotentHint'],a['openWorldHint']),hints)
+    for v in a.values():self.assertIsInstance(v,bool)
+   brain=json.loads(by[4]['result']['content'][0]['text']);self.assertFalse(by[4]['result']['isError']);self.assertIn('Aturan brand',json.dumps(brain));self.assertIn('\U0001f9e0',by[4]['result']['content'][0]['text'])
+   self.assertTrue(all(n['status']=='approved' for n in brain['notes']));self.assertTrue(all(s['status']=='ready' for s in brain['sources']))
+   mid=json.loads(by[5]['result']['content'][0]['text'])['id'];self.assertNotIn('Gunakan caption pendek',by[6]['result']['content'][0]['text'])
+   self.assertIn('title dan content wajib string',by[7]['result']['content'][0]['text'])
+   self.assertIn('progress: integer 0..100',by[8]['result']['content'][0]['text'])
+   self.assertIn('Task tidak aktif',by[9]['result']['content'][0]['text'])
+   self.assertIn('Unknown tool',by[10]['result']['content'][0]['text'])
+   self.o.decide_memory(mid,'approved');rid=self.o.create_run('reports','MCP progress',['A']);tid=self.running_task(rid)
+   out=self.mcp(base,[
+    {'jsonrpc':'2.0','id':1,'method':'tools/call','params':{'name':'office_brain','arguments':{'query':'caption'}}},
+    {'jsonrpc':'2.0','id':2,'method':'tools/call','params':{'name':'office_progress','arguments':{'task_id':tid,'progress':60,'message':'MCP milestone'}}}])
+   self.assertIn('Gunakan caption pendek',out[0]['result']['content'][0]['text'])
+   self.assertFalse(out[1]['result']['isError']);self.assertGreaterEqual(self.o.rows('SELECT progress FROM tasks WHERE id=?',(tid,))[0]['progress'],60)
+   out=self.mcp(base,[{'jsonrpc':'2.0','id':1,'method':'tools/call','params':{'name':'office_brain','arguments':{}}}],url='https://evil.example')
+   self.assertIn('NEXUS_URL must be loopback HTTP',out[0]['result']['content'][0]['text'])
   finally:server.shutdown();server.server_close();thread.join()
 if __name__=='__main__':unittest.main()
