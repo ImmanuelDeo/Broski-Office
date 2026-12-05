@@ -1,33 +1,34 @@
 {
-  "name": "Nexus \u00b7 Hermes Office",
+  "name": "Nexus · Hermes Office",
   "mode": "live",
   "port": 8765,
   "max_parallel": 2,
   "task_timeout_seconds": 1200,
   "hermes_command": [
-    "hermes"
+    "/root/.hermes/hermes-agent/.venv/bin/hermes"
   ],
   "hermes_chat_args": [
     "chat",
     "--query-file",
-    "{prompt_file}"
+    "{prompt_file}",
+    "--oneshot"
   ],
   "memory_context_bytes": 24000,
   "memory_sources": [
     {
       "id": "hermes-memory",
-      "path": "C:/Users/deoim/AppData/Local/hermes/memories/MEMORY.md"
+      "path": "/root/.hermes/memories/MEMORY.md"
     },
     {
       "id": "hermes-user",
-      "path": "C:/Users/deoim/AppData/Local/hermes/memories/USER.md"
+      "path": "/root/.hermes/memories/USER.md"
     }
   ],
   "teams": [
     {
       "id": "reports",
       "name": "Academic Atelier",
-      "description": "Praktikum \u00b7 kerja praktik \u00b7 proposal \u00b7 tugas akhir",
+      "description": "Praktikum · kerja praktik · proposal · tugas akhir",
       "color": "#c6b6ef",
       "icon": "search",
       "agents": [
@@ -39,9 +40,7 @@
           "profile": "office-atlas",
           "model": "",
           "prompt": "prompts/nexus-v3/analyst.md",
-          "avatar": {
-            "skin": "deku"
-          }
+          "avatar": { "skin": "deku" }
         },
         {
           "id": "research-review",
@@ -51,16 +50,14 @@
           "profile": "office-lyra",
           "model": "",
           "prompt": "prompts/nexus-v3/research-review.md",
-          "avatar": {
-            "skin": "choso"
-          }
+          "avatar": { "skin": "choso" }
         }
       ]
     },
     {
       "id": "engineering",
       "name": "Engineering Studio",
-      "description": "Software \u00b7 machine learning \u00b7 sistem \u00b7 quality assurance",
+      "description": "Software · machine learning · sistem · quality assurance",
       "color": "#91d8cb",
       "icon": "code",
       "agents": [
@@ -72,9 +69,7 @@
           "profile": "office-axel",
           "model": "",
           "prompt": "prompts/nexus-v3/builder.md",
-          "avatar": {
-            "skin": "levi"
-          }
+          "avatar": { "skin": "levi" }
         },
         {
           "id": "code-review",
@@ -84,9 +79,7 @@
           "profile": "office-echo",
           "model": "",
           "prompt": "prompts/nexus-v3/code-review.md",
-          "avatar": {
-            "skin": "archer"
-          }
+          "avatar": { "skin": "archer" }
         },
         {
           "id": "editor-1",
@@ -96,9 +89,7 @@
           "profile": "office-nova",
           "model": "",
           "prompt": "prompts/nexus-v3/editor-1.md",
-          "avatar": {
-            "skin": "eren"
-          }
+          "avatar": { "skin": "eren" }
         },
         {
           "id": "editor-2",
@@ -108,16 +99,14 @@
           "profile": "office-pixel",
           "model": "",
           "prompt": "prompts/nexus-v3/editor-2.md",
-          "avatar": {
-            "skin": "shinei"
-          }
+          "avatar": { "skin": "shinei" }
         }
       ]
     },
     {
       "id": "supervision",
       "name": "Mission Control",
-      "description": "Checkpoint \u00b7 recovery \u00b7 review seluruh tim",
+      "description": "Checkpoint · recovery · review seluruh tim",
       "color": "#ebc785",
       "icon": "layers",
       "agents": [
@@ -129,16 +118,14 @@
           "profile": "office-orion",
           "model": "",
           "prompt": "prompts/nexus-v3/planner.md",
-          "avatar": {
-            "skin": "saber"
-          }
+          "avatar": { "skin": "saber" }
         }
       ]
     },
     {
       "id": "intelligence",
       "name": "Observatory",
-      "description": "Jurnal \u00b7 artikel \u00b7 berita nasional dan internasional",
+      "description": "Jurnal · artikel · berita nasional dan internasional",
       "color": "#9bbfed",
       "icon": "search",
       "agents": [
@@ -150,9 +137,7 @@
           "profile": "office-mira",
           "model": "",
           "prompt": "prompts/nexus-v3/ops-review.md",
-          "avatar": {
-            "skin": "lancer"
-          }
+          "avatar": { "skin": "lancer" }
         }
       ]
     }

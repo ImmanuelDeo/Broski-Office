@@ -275,7 +275,7 @@ class Office:
         runs=self.rows('SELECT * FROM runs ORDER BY created DESC LIMIT 100')
         ids=[r['id'] for r in runs]
         tasks=self.rows('SELECT id,run_id,agent,stage,item,status,progress,message,started,finished FROM tasks WHERE run_id IN ('+','.join('?' for _ in ids)+')',ids) if ids else []
-        return {'name':self.c['name'],'mode':self.c['mode'],'teams':self.c['teams'],'runs':runs,'tasks':tasks,'memory':self.brain(include_content=False),'events':self.rows('SELECT * FROM events ORDER BY id DESC LIMIT 100'),'server_time':now(),'max_parallel':self.c['max_parallel']}
+        return {'name':self.c['name'],'mode':self.c['mode'],'connected':True,'teams':self.c['teams'],'runs':runs,'tasks':tasks,'memory':self.brain(include_content=False),'events':self.rows('SELECT id,ts,run_id,agent AS agent_id,kind AS type,message FROM events ORDER BY id DESC LIMIT 100'),'server_time':now(),'max_parallel':self.c['max_parallel']}
     def close(self):
         self.stopping.set()
         with self.lock: processes=[(p,self.process_agents.get(tid)) for tid,p in self.processes.items()]
